@@ -11,7 +11,7 @@
         <td><a href="/posts/<%= r.post_id %>"><%= r.title %></a></td>
         <td><a href="/u/<%= r.username %>">@<%= r.username %></a></td>
         <td><span class="pill pill--<%= r.status %>"><%= { pending: 'ожидает', approved: 'одобрен', rejected: 'отклонён' }[r.status] %></span></td>
-        <td class="actions">
+        <td><div class="actions actions--cell">
           <% if (r.status !== 'approved') { %>
           <form method="post" action="/requests/<%= r.post_id %>/<%= r.user_id %>/approve" class="inline">
             <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--sm btn--primary">Одобрить</button>
@@ -22,7 +22,7 @@
             <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--sm">Отклонить</button>
           </form>
           <% } %>
-        </td>
+        </div></td>
       </tr>
     <% }) %>
     </tbody>

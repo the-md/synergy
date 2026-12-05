@@ -116,7 +116,7 @@ main.container { padding-top: 24px; padding-bottom: 24px; min-height: 70vh; }
 /* ---------- Формы ---------- */
 .form { display: grid; gap: 14px; margin-top: 12px; }
 .form label { display: grid; gap: 6px; font-weight: 500; }
-.form input:not([type=radio]), .form textarea, select {
+.form input:not([type=radio]):not([type=checkbox]):not([type=range]), .form textarea, select {
   font: inherit; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; width: 100%;
 }
 select { width: auto; padding: 6px 10px; }
@@ -206,3 +206,9 @@ h1 { font-family: 'Lora', Georgia, serif; }
   .cover--big { width: 160px; }
   .buy, .row, .row--4 { grid-template-columns: 1fr; }
 }
+.actions--cell { margin-top: 0; flex-wrap: nowrap; }
+.admin-table { font-size: .92rem; }
+.admin-table th, .admin-table td { padding: 8px 6px; }
+.admin-table .input-sm { width: 80px; }
+.admin-table .input-xs { width: 60px; }
+.admin-table select { max-width: 190px; }

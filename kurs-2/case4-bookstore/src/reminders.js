@@ -27,7 +27,7 @@ function runReminders(db, now = new Date(), trigger = 'auto') {
     for (const o of endingSoon) {
       // В тип уведомления входит дата окончания: после продления аренды придёт новое напоминание.
       const r = notify.run(o.user_id, o.id, `rent_ending:${o.rent_end}`,
-        `Срок аренды книги «${o.title}» заканчивается ${fmt(o.rent_end)}. Продлите аренду или верните книгу.`, nowIso);
+        `Срок аренды книги «${o.title}» заканчивается ${fmt(o.rent_end)} — продлите аренду или верните книгу вовремя.`, nowIso);
       reminded += Number(r.changes);
     }
 

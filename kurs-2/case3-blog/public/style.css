@@ -116,7 +116,7 @@ main.container { padding-top: 24px; padding-bottom: 24px; min-height: 70vh; }
 /* ---------- Формы ---------- */
 .form { display: grid; gap: 14px; margin-top: 12px; }
 .form label { display: grid; gap: 6px; font-weight: 500; }
-.form input:not([type=radio]), .form textarea, select {
+.form input:not([type=radio]):not([type=checkbox]):not([type=range]), .form textarea, select {
   font: inherit; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; width: 100%;
 }
 select { width: auto; padding: 6px 10px; }
@@ -143,3 +143,4 @@ fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
   .nav--right { margin-left: 0; }
   .topbar__inner { padding: 10px 0; gap: 12px; }
 }
+.actions--cell { margin-top: 0; }

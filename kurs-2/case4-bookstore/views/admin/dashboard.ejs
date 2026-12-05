@@ -12,7 +12,7 @@
 </div>
 <div class="card table-wrap">
   <table class="table admin-table">
-    <thead><tr><th>Книга</th><th>Категория / год</th><th>Цена, ₽</th><th>Экз.</th><th>Статус</th><th></th><th>Продано / в аренде</th><th></th></tr></thead>
+    <thead><tr><th>Книга</th><th>Категория / год</th><th>Цена, ₽</th><th>Экз.</th><th>Статус</th><th></th><th title="Продано / в аренде">Прод./аренда</th><th></th></tr></thead>
     <tbody>
     <% books.forEach(function (b) { %>
       <tr id="book-<%= b.id %>" class="<%= b.status === 'hidden' ? 'row--hidden' : '' %>">
@@ -31,16 +31,16 @@
           <!-- Форма лежит в ячейке, а поля привязаны к ней атрибутом form: так HTML остаётся валидным. -->
           <form method="post" action="/admin/books/<%= b.id %>/quick" id="quick-<%= b.id %>">
             <input type="hidden" name="_csrf" value="<%= csrf %>">
-            <button class="btn btn--sm">Сохранить</button>
+            <button class="btn btn--sm" title="Сохранить цену, количество и статус">✓</button>
           </form>
         </td>
         <td class="center"><%= b.sold %> / <%= b.rented %></td>
-        <td class="actions">
-          <a class="btn btn--sm" href="/admin/books/<%= b.id %>/edit">Изменить</a>
+        <td><div class="actions actions--cell">
+          <a class="btn btn--sm" href="/admin/books/<%= b.id %>/edit" title="Изменить все поля">✎</a>
           <form method="post" action="/admin/books/<%= b.id %>/delete" class="inline" onsubmit="return confirm('Удалить книгу?')">
-            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--sm btn--danger">✕</button>
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--sm btn--danger" title="Удалить">✕</button>
           </form>
-        </td>
+        </div></td>
       </tr>
     <% }) %>
     </tbody>
