@@ -1,0 +1,21 @@
+{
+  "name": "case5-travel",
+  "version": "1.0.0",
+  "description": "Кейс-задача №5: приложение «Дневник путешествий» (Node.js + Express + SQLite + Leaflet)",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.1",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "multer": "^2.0.2"
+  }
+}

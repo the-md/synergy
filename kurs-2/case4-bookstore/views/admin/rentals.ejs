@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Аренды и напоминания</h1>
+  <form method="post" action="/admin/reminders/run" class="inline">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button class="btn btn--primary">Проверить сроки сейчас</button>
+  </form>
+</div>
+<div class="flash flash--info">
+  Автоматическая проверка запускается при старте сервера и далее каждый час: арендаторам, у которых срок заканчивается
+  в ближайшие <b><%= remindDays %></b> дн., отправляется напоминание; просроченные аренды закрываются, экземпляр возвращается в наличие.
+</div>
+<div class="card table-wrap">
+  <table class="table">
+    <thead><tr><th>Книга</th><th>Читатель</th><th>Срок</th><th>Окончание</th><th>Осталось</th><th>Статус</th><th>Уведомлений</th><th></th></tr></thead>
+    <tbody>
+    <% rentals.forEach(function (o) { %>
+      <tr class="<%= o.status === 'active' && o.daysLeft <= remindDays ? 'row--soon' : '' %>">
+        <td><%= o.title %></td>
+        <td><%= o.username %></td>
+        <td><%= RENT_PERIODS[o.period].label %></td>
+        <td><%= fmtDate(o.rent_end) %></td>
+        <td><%= o.status === 'active' ? o.daysLeft + ' дн.' : '—' %></td>
+        <td><%= { active: 'активна', returned: 'возвращена', expired: 'истекла' }[o.status] %></td>
+        <td class="center"><%= o.reminders %></td>
+        <td>
+          <% if (o.status === 'active') { %>
+          <form method="post" action="/admin/rentals/<%= o.id %>/remind" class="inline">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--sm">Напомнить</button>
+          </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% if (!rentals.length) { %><p class="muted">Аренд пока нет.</p><% } %>
+</div>
+<div class="card">
+  <h2>Журнал автоматических проверок</h2>
+  <table class="table">
+    <thead><tr><th>Время</th><th>Запуск</th><th>Напоминаний</th><th>Закрыто аренд</th></tr></thead>
+    <tbody>
+    <% runs.forEach(function (r) { %>
+      <tr><td><%= fmtDateTime(r.ran_at) %></td><td><%= r.trigger === 'auto' ? 'автоматически' : 'вручную' %></td><td><%= r.reminded %></td><td><%= r.expired %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/footer') %>

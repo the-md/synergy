@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<p><a href="/admin">← К списку книг</a></p>
+<div class="card">
+  <h1><%= title %></h1>
+  <% if (error) { %><div class="flash flash--error"><%= error %></div><% } %>
+  <form method="post" action="<%= action %>" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="row">
+      <label>Название <input name="title" value="<%= book.title || '' %>" required maxlength="200"></label>
+      <label>Автор <input name="author" value="<%= book.author || '' %>" required maxlength="120"></label>
+    </div>
+    <div class="row">
+      <label>Категория <input name="category" value="<%= book.category || '' %>" required list="categories" maxlength="60"></label>
+      <label>Год написания <input type="number" name="year" value="<%= book.year || '' %>" required></label>
+    </div>
+    <datalist id="categories">
+      <option>Роман</option><option>Фантастика</option><option>Антиутопия</option><option>Детектив</option><option>Программирование</option><option>Повесть</option>
+    </datalist>
+    <label>Описание <textarea name="description" rows="3" maxlength="2000"><%= book.description || '' %></textarea></label>
+    <fieldset>
+      <legend>Цены, ₽ (пустые цены аренды рассчитаются от цены покупки: 15% / 25% / 50%)</legend>
+      <div class="row row--4">
+        <label>Покупка <input type="number" name="price" min="0" value="<%= book.price ?? '' %>" required></label>
+        <label>Аренда 2 недели <input type="number" name="rent_2w" min="0" value="<%= book.rent_2w ?? '' %>"></label>
+        <label>Аренда 1 месяц <input type="number" name="rent_1m" min="0" value="<%= book.rent_1m ?? '' %>"></label>
+        <label>Аренда 3 месяца <input type="number" name="rent_3m" min="0" value="<%= book.rent_3m ?? '' %>"></label>
+      </div>
+    </fieldset>
+    <div class="row">
+      <label>Свободных экземпляров <input type="number" name="stock" min="0" value="<%= book.stock ?? 0 %>" required></label>
+      <label>Статус
+        <select name="status">
+          <% Object.keys(BOOK_STATUSES).forEach(function (s) { %>
+            <option value="<%= s %>" <%= s === book.status ? 'selected' : '' %>><%= BOOK_STATUSES[s] %></option>
+          <% }) %>
+        </select>
+      </label>
+    </div>
+    <button class="btn btn--primary">Сохранить</button>
+  </form>
+</div>
+<%- include('../partials/footer') %>

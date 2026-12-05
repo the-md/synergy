@@ -1,0 +1,72 @@
+<%- include('partials/header') %>
+<p><a href="/">← Все путешествия</a></p>
+<article class="trip">
+  <header class="trip__head">
+    <div>
+      <h1><%= trip.title %></h1>
+      <p class="muted">📍 <%= trip.place %>, <%= trip.country %> ·
+        🗓 <%= fmtDate(trip.start_date) %> — <%= fmtDate(trip.end_date) %> (<%= days(trip) %> дн.) ·
+        👤 <a href="/u/<%= trip.username %>">@<%= trip.username %></a>
+        <% if (!trip.is_public) { %> · <span class="pill pill--private">🔒 видно только вам</span><% } %>
+      </p>
+    </div>
+    <% if (isMine) { %>
+      <div class="actions">
+        <a class="btn btn--sm" href="/trips/<%= trip.id %>/edit">Редактировать</a>
+        <form method="post" action="/trips/<%= trip.id %>/delete" class="inline" onsubmit="return confirm('Удалить путешествие вместе с фото?')">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--sm btn--danger">Удалить</button>
+        </form>
+      </div>
+    <% } %>
+  </header>
+
+  <% if (photos.length) { %>
+    <div class="gallery">
+      <% photos.forEach(function (p) { %><a href="<%= p.url %>" target="_blank"><img src="<%= p.url %>" alt="<%= trip.place %>" loading="lazy"></a><% }) %>
+    </div>
+  <% } %>
+
+  <div class="trip__grid">
+    <div>
+      <% if (trip.description) { %><div class="card"><h2>Рассказ</h2><p class="pre"><%= trip.description %></p></div><% } %>
+      <div class="two">
+        <div class="card">
+          <h2>🏛 Культурное наследие</h2>
+          <% if (trip.heritage) { %><ul><% trip.heritage.split('\n').forEach(function (s) { %><li><%= s %></li><% }) %></ul><% } else { %><p class="muted">Не указано</p><% } %>
+        </div>
+        <div class="card">
+          <h2>📌 Стоит посетить</h2>
+          <% if (trip.places_to_visit) { %><ul><% trip.places_to_visit.split('\n').forEach(function (s) { %><li><%= s %></li><% }) %></ul><% } else { %><p class="muted">Не указано</p><% } %>
+        </div>
+      </div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Местоположение</h2>
+        <% if (trip.lat !== null) { %>
+          <div id="map" class="map map--small" data-points='<%= JSON.stringify([{ id: trip.id, title: trip.title, place: trip.place, lat: trip.lat, lng: trip.lng }]) %>' data-zoom="11"></div>
+          <p class="muted small"><%= trip.lat.toFixed(4) %>, <%= trip.lng.toFixed(4) %></p>
+        <% } else { %><p class="muted">Координаты не указаны.</p><% } %>
+      </div>
+      <div class="card">
+        <h2>💰 Стоимость: <%= rub(total) %></h2>
+        <table class="table">
+          <% Object.keys(COSTS).forEach(function (k) { %>
+            <tr><td><%= COSTS[k] %></td><td class="right"><%= rub(trip[k]) %></td></tr>
+          <% }) %>
+          <tr><td>В среднем за день</td><td class="right"><%= rub(Math.round(total / days(trip))) %></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Оценки</h2>
+        <% Object.keys(RATINGS).forEach(function (k) { %>
+          <div class="rating">
+            <span><%= RATINGS[k] %></span>
+            <span class="stars" aria-label="<%= trip[k] %> из 5"><% for (var i = 1; i <= 5; i++) { %><%= i <= trip[k] ? '★' : '☆' %><% } %></span>
+          </div>
+        <% }) %>
+      </div>
+    </aside>
+  </div>
+</article>
+<%- include('partials/footer') %>

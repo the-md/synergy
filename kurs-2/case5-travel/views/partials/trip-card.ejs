@@ -1,0 +1,15 @@
+<a class="card trip-card" href="/trips/<%= trip.id %>">
+  <div class="trip-card__img" style="<%= trip.cover ? 'background-image:url(' + trip.cover + ')' : '' %>">
+    <% if (!trip.cover) { %><span>📷 нет фото</span><% } %>
+    <% if (!trip.is_public) { %><span class="pill pill--private">🔒 только для меня</span><% } %>
+  </div>
+  <div class="trip-card__body">
+    <div class="trip-card__title"><%= trip.title %></div>
+    <div class="muted small">📍 <%= trip.place %><%= trip.country !== 'Россия' ? ', ' + trip.country : '' %> · <%= fmtDate(trip.start_date) %></div>
+    <div class="trip-card__meta">
+      <span>👤 @<%= trip.username %></span>
+      <span>💰 <%= rub(trip.total_cost) %></span>
+      <span>⭐ <%= trip.avg_rating %></span>
+    </div>
+  </div>
+</a>

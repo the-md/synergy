@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<div class="layout">
+  <section>
+    <div class="page-head">
+      <h1>Моя лента</h1>
+      <%- include('partials/sort') %>
+    </div>
+    <% if (!posts.length) { %>
+      <div class="card empty">В ленте пусто. Подпишитесь на авторов на странице <a href="/users">«Авторы»</a> — их посты появятся здесь.</div>
+    <% } %>
+    <% posts.forEach(function (post) { %><%- include('partials/post-card', { post: post }) %><% }) %>
+  </section>
+  <aside class="sidebar">
+    <div class="card">
+      <h3>Мои подписки</h3>
+      <% if (!following.length) { %><p class="muted">Вы ни на кого не подписаны.</p><% } %>
+      <ul class="plain">
+        <% following.forEach(function (f) { %><li><a href="/u/<%= f.username %>">@<%= f.username %></a></li><% }) %>
+      </ul>
+    </div>
+  </aside>
+</div>
+<%- include('partials/footer') %>

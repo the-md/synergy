@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h1><%= title %></h1>
+  <% if (error) { %><div class="flash flash--error"><%= error %></div><% } %>
+  <!-- enctype multipart нужен для загрузки файлов; CSRF-токен передаётся первым полем формы -->
+  <form method="post" action="<%= action %>" enctype="multipart/form-data" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Название поездки <input name="title" value="<%= trip.title %>" required minlength="3" maxlength="120" placeholder="Выходные в Казани"></label>
+    <div class="row">
+      <label>Место <input name="place" value="<%= trip.place %>" required maxlength="120" placeholder="Город или местность"></label>
+      <label>Страна <input name="country" value="<%= trip.country %>" maxlength="60"></label>
+    </div>
+    <div class="row">
+      <label>Начало <input type="date" name="start_date" value="<%= trip.start_date %>" required></label>
+      <label>Окончание <input type="date" name="end_date" value="<%= trip.end_date %>" required></label>
+    </div>
+
+    <fieldset>
+      <legend>📍 Местоположение</legend>
+      <p class="muted small">Кликните по карте, перетащите маркер или определите текущую геопозицию.</p>
+      <div id="picker" class="map map--small" data-lat="<%= trip.lat ?? '' %>" data-lng="<%= trip.lng ?? '' %>"></div>
+      <div class="row row--3">
+        <label>Широта <input name="lat" id="lat" value="<%= trip.lat ?? '' %>" inputmode="decimal"></label>
+        <label>Долгота <input name="lng" id="lng" value="<%= trip.lng ?? '' %>" inputmode="decimal"></label>
+        <button type="button" class="btn" id="geolocate">🎯 Моё местоположение</button>
+      </div>
+      <p class="muted small" id="geo-status"></p>
+    </fieldset>
+
+    <label>Рассказ о поездке <textarea name="description" rows="5" maxlength="5000"><%= trip.description %></textarea></label>
+
+    <div class="row">
+      <label>🏛 Места культурного наследия <span class="muted small">(по одному на строку)</span>
+        <textarea name="heritage" rows="4"><%= trip.heritage %></textarea></label>
+      <label>📌 Места для посещения <span class="muted small">(по одному на строку)</span>
+        <textarea name="places_to_visit" rows="4"><%= trip.places_to_visit %></textarea></label>
+    </div>
+
+    <fieldset>
+      <legend>💰 Стоимость поездки, ₽</legend>
+      <div class="row row--4">
+        <% Object.keys(COSTS).forEach(function (k) { %>
+          <label><%= COSTS[k] %> <input type="number" name="<%= k %>" min="0" step="1" value="<%= trip[k] %>"></label>
+        <% }) %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>⭐ Оценки (1 — плохо, 5 — отлично)</legend>
+      <div class="row">
+        <% Object.keys(RATINGS).forEach(function (k) { %>
+          <label><%= RATINGS[k] %>: <output><%= trip[k] %></output>
+            <input type="range" name="<%= k %>" min="1" max="5" value="<%= trip[k] %>" oninput="this.previousElementSibling.value = this.value">
+          </label>
+        <% }) %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>📷 Фотографии</legend>
+      <% if (photos.length) { %>
+        <div class="gallery gallery--edit">
+          <% photos.forEach(function (p) { %>
+            <label class="photo-del"><img src="<%= p.url %>" alt=""><span><input type="checkbox" name="delete_photos" value="<%= p.id %>"> удалить</span></label>
+          <% }) %>
+        </div>
+      <% } %>
+      <input type="file" name="photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+      <p class="muted small">До 6 файлов за раз, каждый до 5 МБ, всего до 10 фото у поездки.</p>
+    </fieldset>
+
+    <label class="radio"><input type="checkbox" name="is_public" value="1" <%= trip.is_public ? 'checked' : '' %>> Показывать другим пользователям</label>
+    <button class="btn btn--primary">Сохранить</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

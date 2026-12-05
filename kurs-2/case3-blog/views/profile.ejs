@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="card profile">
+  <div class="avatar avatar--lg"><%= user.username[0].toUpperCase() %></div>
+  <div class="profile__body">
+    <h1>@<%= user.username %></h1>
+    <p><%= user.bio || 'Без описания' %></p>
+    <p class="muted">Подписчиков: <%= counts.followers %> · Подписок: <%= counts.following %> · С нами с <%= fmtDate(user.created_at) %></p>
+    <% if (locals.me && locals.me.id === user.id) { %>
+      <details>
+        <summary>Изменить описание</summary>
+        <form method="post" action="/u/<%= user.username %>/bio" class="form">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <textarea name="bio" maxlength="300" rows="2"><%= user.bio %></textarea>
+          <button class="btn btn--sm">Сохранить</button>
+        </form>
+      </details>
+    <% } %>
+  </div>
+  <%- include('partials/follow-btn', { username: user.username, following: iFollow, back: '/u/' + user.username }) %>
+</div>
+<h2>Посты автора</h2>
+<% if (!posts.length) { %><div class="card empty">Постов пока нет.</div><% } %>
+<% posts.forEach(function (post) { %><%- include('partials/post-card', { post: post }) %><% }) %>
+<%- include('partials/footer') %>

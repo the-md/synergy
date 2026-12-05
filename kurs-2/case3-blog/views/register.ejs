@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<div class="auth card">
+  <h1>Регистрация</h1>
+  <% if (error) { %><div class="flash flash--error"><%= error %></div><% } %>
+  <form method="post" action="/register" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Логин
+      <input name="username" value="<%= form.username || '' %>" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" autocomplete="username">
+    </label>
+    <label>Пароль
+      <input type="password" name="password" required minlength="6" autocomplete="new-password">
+    </label>
+    <label>Повторите пароль
+      <input type="password" name="password2" required minlength="6" autocomplete="new-password">
+    </label>
+    <button class="btn btn--primary">Создать аккаунт</button>
+  </form>
+  <p class="muted">Уже есть аккаунт? <a href="/login">Войти</a></p>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <h1><%= heading %></h1>
+  <% if (own) { %><a class="btn btn--primary" href="/trips/new">+ Добавить путешествие</a><% } %>
+</div>
+<% if (trips.length) { %><div id="map" class="map" data-points="<%= points %>"></div><% } %>
+<% if (!trips.length) { %>
+  <div class="card empty"><%= own ? 'Здесь пока пусто — расскажите о своей первой поездке!' : 'Пользователь пока не делился путешествиями.' %></div>
+<% } %>
+<div class="trips">
+  <% trips.forEach(function (trip) { %><%- include('partials/trip-card', { trip: trip }) %><% }) %>
+</div>
+<%- include('partials/footer') %>

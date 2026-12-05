@@ -1,0 +1,21 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <h1>Куда отправились путешественники</h1>
+  <form method="get" class="toolbar">
+    <input name="q" value="<%= search %>" placeholder="Город, страна или достопримечательность" class="search">
+    <select name="sort">
+      <% Object.keys(sorts).forEach(function (k) { %><option value="<%= k %>" <%= k === sort ? 'selected' : '' %>><%= sorts[k].label %></option><% }) %>
+    </select>
+    <button class="btn btn--primary">Найти</button>
+    <% if (search) { %><a href="/">Сбросить</a><% } %>
+  </form>
+</section>
+<div id="map" class="map map--wide" data-points="<%= points %>"></div>
+<% if (!trips.length) { %><div class="card empty">Ничего не найдено.</div><% } %>
+<div class="trips">
+  <% trips.forEach(function (trip) { %><%- include('partials/trip-card', { trip: trip }) %><% }) %>
+</div>
+<% if (!locals.me) { %>
+  <p class="muted center">Демо-вход: <code>demo</code> / <code>demo123</code> (также <code>anna</code>, <code>boris</code>).</p>
+<% } %>
+<%- include('partials/footer') %>

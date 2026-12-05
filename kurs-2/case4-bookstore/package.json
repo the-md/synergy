@@ -1,0 +1,20 @@
+{
+  "name": "case4-bookstore",
+  "version": "1.0.0",
+  "description": "Кейс-задача №4: web-версия книжного магазина (Node.js + Express + SQLite)",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.1",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0"
+  }
+}

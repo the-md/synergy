@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+<div class="layout layout--left">
+  <aside class="sidebar">
+    <form method="get" class="card form filters">
+      <h3>Поиск и фильтры</h3>
+      <label>Название или автор
+        <input name="q" value="<%= f.q %>" placeholder="Например, Булгаков">
+      </label>
+      <label>Категория
+        <select name="category">
+          <option value="">Все категории</option>
+          <% categories.forEach(function (c) { %>
+            <option value="<%= c.name %>" <%= c.name === f.category ? 'selected' : '' %>><%= c.name %> (<%= c.n %>)</option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Автор
+        <select name="author">
+          <option value="">Все авторы</option>
+          <% authors.forEach(function (a) { %>
+            <option value="<%= a.name %>" <%= a.name === f.author ? 'selected' : '' %>><%= a.name %></option>
+          <% }) %>
+        </select>
+      </label>
+      <div class="row">
+        <label>Год с
+          <input type="number" name="yearFrom" value="<%= f.yearFrom %>" placeholder="<%= years.min %>">
+        </label>
+        <label>по
+          <input type="number" name="yearTo" value="<%= f.yearTo %>" placeholder="<%= years.max %>">
+        </label>
+      </div>
+      <label class="radio"><input type="checkbox" name="onlyAvailable" value="1" <%= f.onlyAvailable ? 'checked' : '' %>> Только в наличии</label>
+      <label>Сортировка
+        <select name="sort">
+          <% Object.keys(sorts).forEach(function (k) { %>
+            <option value="<%= k %>" <%= k === f.sort ? 'selected' : '' %>><%= sorts[k].label %></option>
+          <% }) %>
+        </select>
+      </label>
+      <button class="btn btn--primary">Применить</button>
+      <a href="/" class="muted center">Сбросить</a>
+    </form>
+  </aside>
+  <section>
+    <div class="page-head">
+      <h1>Каталог</h1>
+      <span class="muted">Найдено книг: <%= books.length %></span>
+    </div>
+    <% if (!books.length) { %><div class="card empty">По заданным условиям книг не найдено.</div><% } %>
+    <div class="books">
+      <% books.forEach(function (book) { %>
+        <a class="card book-card" href="/books/<%= book.id %>">
+          <%- include('partials/cover', { book: book }) %>
+          <div class="book-card__body">
+            <div class="book-card__title"><%= book.title %></div>
+            <div class="muted small"><%= book.author %> · <%= book.year %></div>
+            <span class="pill"><%= book.category %></span>
+            <div class="book-card__price">
+              <b><%= rub(book.price) %></b>
+              <span class="muted small">аренда от <%= rub(book.rent_2w) %></span>
+            </div>
+            <% if (book.status !== 'available') { %>
+              <span class="pill pill--warn"><%= BOOK_STATUSES[book.status] %></span>
+            <% } else if (book.stock < 1) { %>
+              <span class="pill pill--warn">Нет в наличии</span>
+            <% } else { %>
+              <span class="pill pill--ok">В наличии: <%= book.stock %></span>
+            <% } %>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+</div>
+<%- include('partials/footer') %>

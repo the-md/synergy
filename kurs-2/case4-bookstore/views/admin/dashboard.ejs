@@ -1,0 +1,49 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <h1>Управление книгами</h1>
+  <a class="btn btn--primary" href="/admin/books/new">+ Добавить книгу</a>
+</div>
+<div class="stats">
+  <div class="card stat"><span class="stat__num"><%= stats.books %></span>книг в базе</div>
+  <div class="card stat"><span class="stat__num"><%= stats.users %></span>покупателей</div>
+  <div class="card stat"><span class="stat__num"><%= stats.activeRents %></span>активных аренд</div>
+  <a class="card stat stat--warn" href="/admin/rentals"><span class="stat__num"><%= stats.endingSoon %></span>аренд скоро закончатся</a>
+  <div class="card stat"><span class="stat__num"><%= rub(stats.revenue) %></span>выручка</div>
+</div>
+<div class="card table-wrap">
+  <table class="table admin-table">
+    <thead><tr><th>Книга</th><th>Категория / год</th><th>Цена, ₽</th><th>Экз.</th><th>Статус</th><th></th><th>Продано / в аренде</th><th></th></tr></thead>
+    <tbody>
+    <% books.forEach(function (b) { %>
+      <tr id="book-<%= b.id %>" class="<%= b.status === 'hidden' ? 'row--hidden' : '' %>">
+        <td><a href="/books/<%= b.id %>"><b><%= b.title %></b></a><br><span class="muted small"><%= b.author %></span></td>
+        <td><%= b.category %><br><span class="muted small"><%= b.year %></span></td>
+        <td><input class="input-sm" type="number" name="price" value="<%= b.price %>" min="0" form="quick-<%= b.id %>" aria-label="Цена"></td>
+        <td><input class="input-sm input-xs" type="number" name="stock" value="<%= b.stock %>" min="0" form="quick-<%= b.id %>" aria-label="Экземпляров"></td>
+        <td>
+          <select name="status" form="quick-<%= b.id %>" aria-label="Статус">
+            <% Object.keys(BOOK_STATUSES).forEach(function (s) { %>
+              <option value="<%= s %>" <%= s === b.status ? 'selected' : '' %>><%= BOOK_STATUSES[s] %></option>
+            <% }) %>
+          </select>
+        </td>
+        <td>
+          <!-- Форма лежит в ячейке, а поля привязаны к ней атрибутом form: так HTML остаётся валидным. -->
+          <form method="post" action="/admin/books/<%= b.id %>/quick" id="quick-<%= b.id %>">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn--sm">Сохранить</button>
+          </form>
+        </td>
+        <td class="center"><%= b.sold %> / <%= b.rented %></td>
+        <td class="actions">
+          <a class="btn btn--sm" href="/admin/books/<%= b.id %>/edit">Изменить</a>
+          <form method="post" action="/admin/books/<%= b.id %>/delete" class="inline" onsubmit="return confirm('Удалить книгу?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--sm btn--danger">✕</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/footer') %>

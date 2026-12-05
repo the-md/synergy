@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<div class="layout">
+  <section>
+    <div class="page-head">
+      <h1><%= tag ? 'Посты с тегом #' + tag : 'Все публичные посты' %></h1>
+      <%- include('partials/sort') %>
+    </div>
+    <% if (tag) { %><p><a href="/">← Сбросить фильтр по тегу</a></p><% } %>
+    <% if (!posts.length) { %><div class="card empty">Постов пока нет.</div><% } %>
+    <% posts.forEach(function (post) { %><%- include('partials/post-card', { post: post }) %><% }) %>
+  </section>
+  <aside class="sidebar">
+    <div class="card">
+      <h3>Популярные теги</h3>
+      <div class="tags">
+        <% tags.forEach(function (t) { %>
+          <a class="tag <%= t.name === tag ? 'tag--active' : '' %>" href="/?tag=<%= encodeURIComponent(t.name) %>">#<%= t.name %> <small><%= t.n %></small></a>
+        <% }) %>
+        <% if (!tags.length) { %><span class="muted">Тегов пока нет</span><% } %>
+      </div>
+    </div>
+    <% if (!locals.me) { %>
+      <div class="card">
+        <h3>Демо-доступ</h3>
+        <p>Логин <code>demo</code>, пароль <code>demo123</code>. Также есть пользователи <code>anna</code> и <code>boris</code> с тем же паролем.</p>
+      </div>
+    <% } %>
+  </aside>
+</div>
+<%- include('partials/footer') %>

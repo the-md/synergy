@@ -1,0 +1,21 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <h1>Теги</h1>
+  <div class="toolbar">
+    Сортировка:
+    <a class="<%= order === 'popular' ? 'active' : '' %>" href="/tags?sort=popular">по популярности</a>
+    <a class="<%= order === 'name' ? 'active' : '' %>" href="/tags?sort=name">по алфавиту</a>
+  </div>
+</div>
+<div class="card">
+  <table class="table">
+    <thead><tr><th>Тег</th><th>Постов</th></tr></thead>
+    <tbody>
+      <% tags.forEach(function (t) { %>
+        <tr><td><a class="tag" href="/?tag=<%= encodeURIComponent(t.name) %>">#<%= t.name %></a></td><td><%= t.n %></td></tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% if (!tags.length) { %><p class="muted">Тегов пока нет.</p><% } %>
+</div>
+<%- include('partials/footer') %>

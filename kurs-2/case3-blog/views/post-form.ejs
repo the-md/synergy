@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h1><%= title %></h1>
+  <% if (error) { %><div class="flash flash--error"><%= error %></div><% } %>
+  <form method="post" action="<%= action %>" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Заголовок
+      <input name="title" value="<%= post.title %>" required minlength="3" maxlength="120">
+    </label>
+    <label>Текст
+      <textarea name="body" rows="10" required maxlength="10000"><%= post.body %></textarea>
+    </label>
+    <label>Теги <span class="muted">(через запятую, до 8 штук)</span>
+      <input name="tags" value="<%= post.tags.join(', ') %>" placeholder="javascript, css, личное">
+    </label>
+    <fieldset>
+      <legend>Кто может читать</legend>
+      <label class="radio"><input type="radio" name="visibility" value="public" <%= post.visibility === 'public' ? 'checked' : '' %>> Все (публичный пост)</label>
+      <label class="radio"><input type="radio" name="visibility" value="request" <%= post.visibility === 'request' ? 'checked' : '' %>> Только по запросу — остальные видят заголовок и могут попросить доступ</label>
+    </fieldset>
+    <button class="btn btn--primary">Сохранить</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

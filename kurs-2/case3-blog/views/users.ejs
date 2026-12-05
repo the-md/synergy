@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<h1>Авторы</h1>
+<div class="grid">
+  <% users.forEach(function (u) { %>
+    <div class="card user-card">
+      <div class="avatar"><%= u.username[0].toUpperCase() %></div>
+      <div class="user-card__body">
+        <a href="/u/<%= u.username %>" class="author">@<%= u.username %></a>
+        <p class="muted"><%= u.bio || 'Без описания' %></p>
+        <p class="muted small">Постов: <%= u.posts_count %> · Подписчиков: <%= u.followers %></p>
+      </div>
+      <%- include('partials/follow-btn', { username: u.username, following: Boolean(u.i_follow), back: '/users' }) %>
+    </div>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

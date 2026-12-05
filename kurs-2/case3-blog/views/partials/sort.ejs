@@ -1,0 +1,11 @@
+<form class="toolbar" method="get">
+  <% if (locals.tag) { %><input type="hidden" name="tag" value="<%= tag %>"><% } %>
+  <label>Сортировка:
+    <select name="sort" onchange="this.form.submit()">
+      <% Object.keys(sorts).forEach(function (key) { %>
+        <option value="<%= key %>" <%= key === sort ? 'selected' : '' %>><%= sorts[key].label %></option>
+      <% }) %>
+    </select>
+  </label>
+  <noscript><button class="btn btn--sm">OK</button></noscript>
+</form>

@@ -1,0 +1,72 @@
+<%- include('partials/header') %>
+<article class="card post">
+  <div class="post-card__meta">
+    <a href="/u/<%= post.author %>" class="author">@<%= post.author %></a>
+    <span>·</span><time><%= fmtDate(post.created_at) %></time>
+    <% if (post.updated_at) { %><span class="muted">(изменён <%= fmtDate(post.updated_at) %>)</span><% } %>
+    <% if (post.visibility === 'request') { %><span class="pill pill--lock">🔒 по запросу</span><% } %>
+  </div>
+  <h1><%= post.title %></h1>
+  <% if (post.canView) { %>
+    <div class="post__body"><%= post.body %></div>
+  <% } else { %>
+    <div class="locked">
+      <p>🔒 Автор открывает этот пост только по запросу.</p>
+      <% if (!locals.me) { %>
+        <a class="btn btn--primary" href="/login?next=/posts/<%= post.id %>">Войдите, чтобы запросить доступ</a>
+      <% } else if (post.my_request === 'pending') { %>
+        <p class="muted">Ваш запрос отправлен и ждёт решения автора.</p>
+      <% } else if (post.my_request === 'rejected') { %>
+        <p class="muted">Автор отклонил ваш запрос.</p>
+      <% } else { %>
+        <form method="post" action="/posts/<%= post.id %>/request">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn btn--primary">Запросить доступ</button>
+        </form>
+      <% } %>
+    </div>
+  <% } %>
+  <div class="tags">
+    <% post.tags.forEach(function (t) { %><a class="tag" href="/?tag=<%= encodeURIComponent(t) %>">#<%= t %></a><% }) %>
+  </div>
+  <% if (post.isMine) { %>
+    <div class="actions">
+      <a class="btn btn--sm" href="/posts/<%= post.id %>/edit">Редактировать</a>
+      <form method="post" action="/posts/<%= post.id %>/delete" class="inline" onsubmit="return confirm('Удалить пост?')">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn--sm btn--danger">Удалить</button>
+      </form>
+    </div>
+  <% } %>
+</article>
+
+<% if (post.canView) { %>
+<section class="card" id="comments">
+  <h2>Комментарии (<%= comments.length %>)</h2>
+  <% comments.forEach(function (c) { %>
+    <div class="comment">
+      <div class="comment__meta">
+        <a href="/u/<%= c.username %>" class="author">@<%= c.username %></a> · <time><%= fmtDate(c.created_at) %></time>
+        <% if (locals.me && (locals.me.id === c.author_id || post.isMine)) { %>
+          <form method="post" action="/comments/<%= c.id %>/delete" class="inline">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="link-btn danger">удалить</button>
+          </form>
+        <% } %>
+      </div>
+      <div class="comment__body"><%= c.body %></div>
+    </div>
+  <% }) %>
+  <% if (!comments.length) { %><p class="muted">Комментариев пока нет — будьте первым.</p><% } %>
+  <% if (locals.me) { %>
+    <form method="post" action="/posts/<%= post.id %>/comments" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <textarea name="body" rows="3" maxlength="2000" required placeholder="Ваш комментарий"></textarea>
+      <button class="btn btn--primary">Отправить</button>
+    </form>
+  <% } else { %>
+    <p><a href="/login?next=/posts/<%= post.id %>">Войдите</a>, чтобы оставить комментарий.</p>
+  <% } %>
+</section>
+<% } %>
+<%- include('partials/footer') %>

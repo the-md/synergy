@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> — Книжная полка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar <%= locals.me && locals.me.role === 'admin' && locals.path.startsWith('/admin') ? 'topbar--admin' : '' %>">
+  <div class="container topbar__inner">
+    <a class="logo" href="/">📚 Книжная полка</a>
+    <nav class="nav">
+      <a href="/" class="<%= locals.path === '/' ? 'active' : '' %>">Каталог</a>
+      <% if (locals.me) { %>
+        <a href="/my" class="<%= locals.path === '/my' ? 'active' : '' %>">Мои книги<% if (locals.unread) { %> <span class="badge"><%= locals.unread %></span><% } %></a>
+      <% } %>
+      <% if (locals.me && locals.me.role === 'admin') { %>
+        <a href="/admin" class="<%= locals.path === '/admin' || locals.path.startsWith('/admin/books') ? 'active' : '' %>">⚙ Книги</a>
+        <a href="/admin/rentals" class="<%= locals.path === '/admin/rentals' ? 'active' : '' %>">⚙ Аренды</a>
+      <% } %>
+    </nav>
+    <div class="nav nav--right">
+      <% if (locals.me) { %>
+        <span class="muted"><%= locals.me.role === 'admin' ? 'Администратор' : 'Читатель' %>: <b><%= locals.me.username %></b></span>
+        <form method="post" action="/logout" class="inline">
+          <input type="hidden" name="_csrf" value="<%= locals.csrf %>">
+          <button class="link-btn">Выйти</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Вход</a>
+        <a class="btn btn--primary btn--sm" href="/register">Регистрация</a>
+      <% } %>
+    </div>
+  </div>
+</header>
+<main class="container">
+<% if (locals.flash) { %>
+  <div class="flash flash--<%= locals.flash.type %>"><%= locals.flash.text %></div>
+<% } %>

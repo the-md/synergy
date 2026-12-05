@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<p><a href="/">← Каталог</a></p>
+<div class="card book">
+  <%- include('partials/cover', { book: book, big: true }) %>
+  <div class="book__body">
+    <h1><%= book.title %></h1>
+    <p class="lead"><%= book.author %></p>
+    <table class="props">
+      <tr><th>Категория</th><td><a href="/?category=<%= encodeURIComponent(book.category) %>"><%= book.category %></a></td></tr>
+      <tr><th>Год написания</th><td><%= book.year %></td></tr>
+      <tr><th>Статус</th><td><%= BOOK_STATUSES[book.status] %><%= book.status === 'available' ? ' · экземпляров: ' + book.stock : '' %></td></tr>
+    </table>
+    <p><%= book.description %></p>
+
+    <% if (book.status !== 'available' || book.stock < 1) { %>
+      <div class="flash flash--info">Сейчас книгу нельзя купить или арендовать<%= book.status === 'available' ? ': все экземпляры разобраны' : '' %>.</div>
+    <% } else if (!locals.me) { %>
+      <a class="btn btn--primary" href="/login?next=/books/<%= book.id %>">Войдите, чтобы купить или арендовать</a>
+    <% } else { %>
+      <div class="buy">
+        <form method="post" action="/books/<%= book.id %>/buy" class="card buy__option">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <h3>Купить</h3>
+          <p class="price"><%= rub(book.price) %></p>
+          <p class="muted small">Книга остаётся у вас навсегда<%= owned ? ' (вы уже покупали её)' : '' %>.</p>
+          <button class="btn btn--primary">Купить</button>
+        </form>
+        <form method="post" action="/books/<%= book.id %>/rent" class="card buy__option">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <h3>Арендовать</h3>
+          <% if (activeRent) { %>
+            <p class="muted">Книга уже у вас в аренде до <b><%= fmtDate(activeRent.rent_end) %></b>. Продлить аренду можно в разделе <a href="/my">«Мои книги»</a>.</p>
+          <% } else { %>
+            <% Object.keys(RENT_PERIODS).forEach(function (k, i) { %>
+              <label class="radio"><input type="radio" name="period" value="<%= k %>" <%= i === 0 ? 'checked' : '' %>>
+                <%= RENT_PERIODS[k].label %> — <b><%= rub(book[RENT_PERIODS[k].priceField]) %></b></label>
+            <% }) %>
+            <button class="btn btn--primary">Арендовать</button>
+          <% } %>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

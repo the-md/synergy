@@ -1,0 +1,72 @@
+<%- include('partials/header') %>
+<h1>Мои книги</h1>
+<div class="layout">
+  <section>
+    <% var active = orders.filter(function (o) { return o.status === 'active'; }); %>
+    <div class="card">
+      <h2>Аренда сейчас</h2>
+      <% if (!active.length) { %><p class="muted">Активных аренд нет. <a href="/">Выбрать книгу в каталоге</a>.</p><% } %>
+      <% active.forEach(function (o) { %>
+        <div class="rent <%= o.daysLeft <= 3 ? 'rent--soon' : '' %>">
+          <div>
+            <b><a href="/books/<%= o.book_id %>"><%= o.title %></a></b> <span class="muted"><%= o.author %></span><br>
+            <span class="small">до <b><%= fmtDate(o.rent_end) %></b> ·
+              <%= o.daysLeft > 0 ? 'осталось дней: ' + o.daysLeft : 'срок истекает сегодня' %></span>
+          </div>
+          <div class="actions">
+            <form method="post" action="/my/orders/<%= o.id %>/extend" class="inline">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <select name="period">
+                <% Object.keys(RENT_PERIODS).forEach(function (k) { %><option value="<%= k %>">+<%= RENT_PERIODS[k].label %></option><% }) %>
+              </select>
+              <button class="btn btn--sm">Продлить</button>
+            </form>
+            <form method="post" action="/my/orders/<%= o.id %>/return" class="inline">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn btn--sm">Вернуть</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+    <div class="card">
+      <h2>История заказов</h2>
+      <% var history = orders.filter(function (o) { return o.status !== 'active'; }); %>
+      <% if (!history.length) { %><p class="muted">Заказов пока нет.</p><% } else { %>
+      <table class="table">
+        <thead><tr><th>Книга</th><th>Тип</th><th>Сумма</th><th>Дата</th><th>Статус</th></tr></thead>
+        <tbody>
+        <% history.forEach(function (o) { %>
+          <tr>
+            <td><a href="/books/<%= o.book_id %>"><%= o.title %></a></td>
+            <td><%= o.type === 'purchase' ? 'Покупка' : 'Аренда, ' + RENT_PERIODS[o.period].label %></td>
+            <td><%= rub(o.price) %></td>
+            <td><%= fmtDate(o.created_at) %></td>
+            <td><%= { completed: 'куплена', returned: 'возвращена', expired: 'срок истёк' }[o.status] %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+  </section>
+  <aside class="sidebar">
+    <div class="card">
+      <div class="page-head"><h3>Уведомления</h3>
+        <% if (locals.unread) { %>
+          <form method="post" action="/my/notifications/read" class="inline">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn small">прочитать все</button>
+          </form>
+        <% } %>
+      </div>
+      <% if (!notifications.length) { %><p class="muted">Уведомлений нет.</p><% } %>
+      <% notifications.forEach(function (n) { %>
+        <div class="notice <%= n.read_at ? '' : 'notice--new' %>">
+          <div class="small muted"><%= fmtDateTime(n.created_at) %></div>
+          <%= n.message %>
+        </div>
+      <% }) %>
+    </div>
+  </aside>
+</div>
+<%- include('partials/footer') %>
